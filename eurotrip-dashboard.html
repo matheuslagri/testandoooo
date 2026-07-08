@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eurotrip Dez26–Jan27 · Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap');
+
+  :root{
+    --bg: #FAFAF9;
+    --surface: #FFFFFF;
+    --surface-2: #F4F3F1;
+    --fg: #1C1917;
+    --fg-muted: #6B6560;
+    --border: #E7E4E1;
+    --border-strong: #D6D2CD;
+
+    --primary: #0E7C86;
+    --primary-fg: #FFFFFF;
+    --accent: #C2571B;
+
+    --ok-bg: #E7F5EC;
+    --ok-fg: #15803D;
+    --ok-dot: #22C55E;
+
+    --pending-bg: #FDF1E3;
+    --pending-fg: #B45309;
+    --pending-dot: #F59E0B;
+
+    --tbd-bg: #EEEDEB;
+    --tbd-fg: #57534E;
+    --tbd-dot: #A8A29E;
+
+    --warn-bg: #FDECEC;
+    --warn-fg: #B42318;
+    --warn-border: #F6C6C2;
+
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(28,25,21,0.04), 0 1px 8px rgba(28,25,21,0.04);
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+  }
+
+  [data-theme="dark"]{
+    --bg: #161513;
+    --surface: #1E1C19;
+    --surface-2: #26231F;
+    --fg: #F2EFEA;
+    --fg-muted: #A39C94;
+    --border: #34302B;
+    --border-strong: #443F38;
+
+    --primary: #2DD4C7;
+    --primary-fg: #0B1615;
+    --accent: #F0975A;
+
+    --ok-bg: #143423;
+    --ok-fg: #4ADE80;
+    --ok-dot: #22C55E;
+
+    --pending-bg: #3A2A12;
+    --pending-fg: #FBBF63;
+    --pending-dot: #F59E0B;
+
+    --tbd-bg: #2A2825;
+    --tbd-fg: #B3ACA3;
+    --tbd-dot: #7C766D;
+
+    --warn-bg: #3A1616;
+    --warn-fg: #FCA5A5;
+    --warn-border: #5C2323;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg: #161513; --surface: #1E1C19; --surface-2: #26231F; --fg: #F2EFEA; --fg-muted: #A39C94;
+      --border: #34302B; --border-strong: #443F38; --primary: #2DD4C7; --primary-fg: #0B1615;
+      --accent: #F0975A; --ok-bg:#143423; --ok-fg:#4ADE80; --ok-dot:#22C55E;
+      --pending-bg:#3A2A12; --pending-fg:#FBBF63; --pending-dot:#F59E0B;
+      --tbd-bg:#2A2825; --tbd-fg:#B3ACA3; --tbd-dot:#7C766D;
+      --warn-bg:#3A1616; --warn-fg:#FCA5A5; --warn-border:#5C2323;
+    }
+  }
+
+  *{ box-sizing: border-box; }
+  html{ -webkit-text-size-adjust: 100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size:16px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{ font-family:'Inter Tight','Inter',system-ui,sans-serif; letter-spacing:-0.01em; margin:0; }
+  a{ color:inherit; }
+  button{ font-family:inherit; }
+
+  .wrap{ max-width:1120px; margin:0 auto; padding: 0 var(--space-5); }
+  @media (max-width:640px){ .wrap{ padding:0 var(--space-4); } }
+
+  /* Top bar */
+  .topbar{
+    position:sticky; top:0; z-index:40; background:rgba(250,249,249,0.85); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  [data-theme="dark"] .topbar, @media (prefers-color-scheme: dark){ .topbar{ background:rgba(22,21,19,0.85);} }
+  .topbar-inner{ display:flex; align-items:center; gap:var(--space-5); height:60px; }
+  .brand{ font-weight:800; font-size:15px; white-space:nowrap; }
+  .brand span{ color:var(--primary); }
+  .nav{ display:flex; gap:var(--space-4); overflow-x:auto; scrollbar-width:none; }
+  .nav::-webkit-scrollbar{ display:none; }
+  .nav a{
+    text-decoration:none; font-size:14px; font-weight:500; color:var(--fg-muted);
+    white-space:nowrap; padding:8px 2px; border-bottom:2px solid transparent; transition:color .2s, border-color .2s;
+  }
+  .nav a:hover, .nav a:focus-visible{ color:var(--fg); }
+  .nav a.active{ color:var(--primary); border-color:var(--primary); }
+  .theme-toggle{
+    margin-left:auto; display:flex; align-items:center; gap:6px; border:1px solid var(--border-strong);
+    background:var(--surface); color:var(--fg); border-radius:999px; padding:6px 10px; cursor:pointer;
+    font-size:13px; font-weight:500; flex-shrink:0;
+  }
+  .theme-toggle:hover{ border-color:var(--primary); }
+
+  header.hero{ padding: var(--space-7) 0 var(--space-6); }
+  .eyebrow{ font-size:13px; font-weight:600; color:var(--primary); text-transform:uppercase; letter-spacing:.06em; margin-bottom:var(--space-2); }
+  .hero h1{ font-size:clamp(28px,4vw,40px); font-weight:800; margin-bottom:var(--space-2); }
+  .hero p.sub{ color:var(--fg-muted); font-size:16px; max-width:60ch; margin-bottom:var(--space-5); }
+
+  .stat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:var(--space-3); }
+  @media (max-width:860px){ .stat-grid{ grid-template-columns:repeat(2,1fr);} }
+  .stat{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:var(--space-4); box-shadow:var(--shadow);
+  }
+  .stat .label{ font-size:12px; color:var(--fg-muted); font-weight:500; text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+  .stat .value{ font-size:24px; font-weight:700; font-variant-numeric: tabular-nums; }
+  .stat .value small{ font-size:13px; font-weight:500; color:var(--fg-muted); }
+
+  section{ padding: var(--space-7) 0; border-top:1px solid var(--border); }
+  section:first-of-type{ border-top:none; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; gap:var(--space-4); margin-bottom:var(--space-5); flex-wrap:wrap; }
+  .section-head h2{ font-size:22px; font-weight:700; }
+  .section-head p{ margin:4px 0 0; color:var(--fg-muted); font-size:14px; }
+
+  /* Constraints callout */
+  .callout{
+    background:var(--warn-bg); border:1px solid var(--warn-border); color:var(--warn-fg);
+    border-radius:var(--radius); padding:var(--space-4) var(--space-5); margin-bottom:var(--space-6);
+  }
+  .callout h3{ font-size:14px; font-weight:700; margin-bottom:var(--space-2); display:flex; align-items:center; gap:8px; }
+  .callout ul{ margin:0; padding-left:20px; font-size:14px; line-height:1.7; }
+  .callout li{ margin-bottom:2px; }
+
+  /* Filters */
+  .filters{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:var(--space-5); }
+  .filter-btn{
+    border:1px solid var(--border-strong); background:var(--surface); color:var(--fg-muted);
+    padding:7px 14px; border-radius:999px; font-size:13px; font-weight:500; cursor:pointer;
+    transition:all .15s ease; min-height:36px;
+  }
+  .filter-btn:hover{ color:var(--fg); border-color:var(--primary); }
+  .filter-btn.active{ background:var(--fg); color:var(--bg); border-color:var(--fg); }
+  [data-theme="dark"] .filter-btn.active{ background:var(--primary); color:var(--primary-fg); border-color:var(--primary);}
+  @media (prefers-color-scheme: dark){ .filter-btn.active{ background:var(--primary); color:var(--primary-fg); border-color:var(--primary);} }
+
+  /* Timeline */
+  .timeline{ position:relative; }
+  .city-group{ margin-bottom:var(--space-6); }
+  .city-title{
+    display:flex; align-items:center; gap:10px; font-size:13px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.05em; color:var(--fg-muted); margin-bottom:var(--space-3); position:sticky; top:60px;
+    background:var(--bg); padding:6px 0; z-index:5;
+  }
+  .city-title .pin{ width:8px; height:8px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+
+  .item{
+    display:grid; grid-template-columns:150px 1fr auto; gap:var(--space-4); align-items:start;
+    padding:var(--space-3) var(--space-3); border-radius:var(--radius); transition:background .15s ease;
+  }
+  .item:hover{ background:var(--surface); }
+  .item + .item{ border-top:1px solid var(--border); }
+  .item .when{ font-size:13px; color:var(--fg-muted); font-variant-numeric: tabular-nums; padding-top:2px; }
+  .item .what{ font-size:15px; font-weight:500; }
+  .item .what .note{ display:block; font-weight:400; font-size:13px; color:var(--fg-muted); margin-top:2px; }
+  @media (max-width:640px){
+    .item{ grid-template-columns:1fr; gap:6px; }
+    .item .when{ font-size:12px; }
+  }
+
+  .badge{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600;
+    padding:4px 10px; border-radius:999px; white-space:nowrap; height:fit-content;
+  }
+  .badge .dot{ width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+  .badge.ok{ background:var(--ok-bg); color:var(--ok-fg); }
+  .badge.ok .dot{ background:var(--ok-dot); }
+  .badge.pending{ background:var(--pending-bg); color:var(--pending-fg); }
+  .badge.pending .dot{ background:var(--pending-dot); }
+  .badge.tbd{ background:var(--tbd-bg); color:var(--tbd-fg); }
+  .badge.tbd .dot{ background:var(--tbd-dot); }
+
+  /* Expenses */
+  .expenses-layout{ display:grid; grid-template-columns:1.1fr 1fr; gap:var(--space-6); align-items:start; }
+  @media (max-width:860px){ .expenses-layout{ grid-template-columns:1fr; } }
+
+  .bar-row{ margin-bottom:var(--space-4); }
+  .bar-row .bar-label{ display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:6px; }
+  .bar-row .bar-label span:last-child{ font-variant-numeric: tabular-nums; color:var(--fg-muted); font-weight:500; }
+  .bar-track{ height:10px; background:var(--surface-2); border-radius:999px; overflow:hidden; }
+  .bar-fill{ height:100%; border-radius:999px; }
+
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  th{ text-align:left; font-size:12px; font-weight:600; color:var(--fg-muted); text-transform:uppercase; letter-spacing:.03em; padding:0 var(--space-3) var(--space-2); border-bottom:1px solid var(--border-strong); }
+  td{ padding:var(--space-3); border-bottom:1px solid var(--border); vertical-align:top; }
+  tbody tr:hover{ background:var(--surface); }
+  td.num{ text-align:right; font-variant-numeric: tabular-nums; white-space:nowrap; }
+  .cat-pill{ font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; background:var(--surface-2); color:var(--fg-muted); }
+  .table-wrap{ overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .table-wrap table{ min-width:520px; }
+  .table-total td{ font-weight:700; border-top:2px solid var(--border-strong); border-bottom:none; }
+
+  /* Todo */
+  .todo-groups{ display:grid; grid-template-columns:repeat(3,1fr); gap:var(--space-5); }
+  @media (max-width:860px){ .todo-groups{ grid-template-columns:1fr; } }
+  .todo-card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:var(--space-4); box-shadow:var(--shadow); }
+  .todo-card h3{ font-size:14px; font-weight:700; margin-bottom:var(--space-1); }
+  .todo-card .count{ font-size:12px; color:var(--fg-muted); margin-bottom:var(--space-3); }
+  .todo-list{ list-style:none; margin:0; padding:0; }
+  .todo-item{ display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-top:1px solid var(--border); }
+  .todo-item:first-child{ border-top:none; }
+  .todo-item label{ font-size:14px; cursor:pointer; flex:1; }
+  .todo-item input[type=checkbox]{
+    appearance:none; width:20px; height:20px; min-width:20px; border:1.5px solid var(--border-strong);
+    border-radius:5px; background:var(--surface); cursor:pointer; position:relative; margin-top:1px;
+    transition:background .15s,border-color .15s;
+  }
+  .todo-item input[type=checkbox]:checked{ background:var(--primary); border-color:var(--primary); }
+  .todo-item input[type=checkbox]:checked::after{
+    content:""; position:absolute; left:6px; top:2px; width:5px; height:10px;
+    border:solid var(--primary-fg); border-width:0 2px 2px 0; transform:rotate(45deg);
+  }
+  .todo-item input[type=checkbox]:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+  .todo-item label.done{ color:var(--fg-muted); text-decoration:line-through; }
+  .progress-bar{ height:6px; background:var(--surface-2); border-radius:999px; overflow:hidden; margin-top:var(--space-3); }
+  .progress-fill{ height:100%; background:var(--primary); border-radius:999px; transition:width .3s ease; }
+
+  footer{ padding:var(--space-6) 0 var(--space-7); color:var(--fg-muted); font-size:13px; text-align:center; }
+
+  .goal-banner{
+    display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); flex-wrap:wrap;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:var(--space-4) var(--space-5); box-shadow:var(--shadow);
+  }
+  .goal-banner .goal-text{ font-size:14px; }
+  .goal-banner .goal-text strong{ display:block; font-size:15px; margin-bottom:2px; }
+  .goal-banner .countdown{ font-size:24px; font-weight:800; color:var(--primary); font-variant-numeric: tabular-nums; white-space:nowrap; }
+  .goal-banner .countdown small{ display:block; font-size:11px; font-weight:600; color:var(--fg-muted); text-transform:uppercase; letter-spacing:.04em; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition-duration:0.001ms !important; animation-duration:0.001ms !important; }
+  }
+
+  svg.icon{ width:16px; height:16px; flex-shrink:0; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">Euro<span>trip</span> · Dez26–Jan27</div>
+    <nav class="nav" id="nav">
+      <a href="#overview" class="active">Visão geral</a>
+      <a href="#itinerary">Roteiro</a>
+      <a href="#expenses">Gastos</a>
+      <a href="#todo">Pendências</a>
+      <a href="#constraints">Restrições</a>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema claro/escuro">
+      <svg class="icon" id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      <span id="themeLabel">Tema</span>
+    </button>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="hero" id="overview">
+    <div class="eyebrow">Roteiro em grupo · 10 viajantes</div>
+    <h1>Eurotrip — 14 dez 2026 a 8 jan 2027</h1>
+    <p class="sub">Saída do Rio de Janeiro (GIG). 8 cidades em 6 países: Londres, Amsterdã, Praga, Bratislava/Lago Orava, Viena, Budapeste, Paris e Barcelona, com retorno via Madrid.</p>
+
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="label">Faltam</div>
+        <div class="value" id="daysToTrip">–</div>
+      </div>
+      <div class="stat">
+        <div class="label">Já pago</div>
+        <div class="value">R$ 7.774,95</div>
+      </div>
+      <div class="stat">
+        <div class="label">Pendências abertas</div>
+        <div class="value" id="openCount">–<small>/ 22</small></div>
+      </div>
+      <div class="stat">
+        <div class="label">Cidades</div>
+        <div class="value">8<small> paradas</small></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="itinerary">
+    <div class="section-head">
+      <div>
+        <h2>Roteiro dia a dia</h2>
+        <p>Ordem cronológica, agrupado por cidade/etapa.</p>
+      </div>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-filter="all">Todos</button>
+      <button class="filter-btn" data-filter="ok">✅ Pago / confirmado</button>
+      <button class="filter-btn" data-filter="pending">⏳ Pendente</button>
+      <button class="filter-btn" data-filter="tbd">— Indefinido</button>
+    </div>
+
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <section id="expenses">
+    <div class="section-head">
+      <div>
+        <h2>Gastos já pagos</h2>
+        <p>Total convertido: <strong>R$ 7.774,95</strong> em 12 itens.</p>
+      </div>
+    </div>
+
+    <div class="expenses-layout">
+      <div>
+        <div id="barChart"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Item</th><th>Categoria</th><th>Data</th><th style="text-align:right">Valor</th></tr>
+          </thead>
+          <tbody id="expenseTableBody"></tbody>
+          <tfoot>
+            <tr class="table-total"><td colspan="3">Total</td><td class="num">R$ 7.774,95</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="todo">
+    <div class="section-head">
+      <div>
+        <h2>Pendências (to-do)</h2>
+        <p>Meta: fechar todas as reservas até <strong>out/nov 2026</strong>. Marcações salvas neste navegador.</p>
+      </div>
+    </div>
+
+    <div class="goal-banner" style="margin-bottom:32px;">
+      <div class="goal-text">
+        <strong>Prazo para fechar reservas pendentes</strong>
+        Meta interna do grupo: 30 de novembro de 2026.
+      </div>
+      <div class="countdown"><span id="daysToGoal">–</span><small>dias restantes</small></div>
+    </div>
+
+    <div class="todo-groups" id="todoGroups"></div>
+  </section>
+
+  <section id="constraints">
+    <div class="section-head">
+      <div>
+        <h2>Restrições fixas</h2>
+        <p>Regras que não podem ser esquecidas ao fechar as reservas restantes.</p>
+      </div>
+    </div>
+    <div class="callout">
+      <h3>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        Atenção ao planejar
+      </h3>
+      <ul>
+        <li>Trecho Budapeste → Paris: sem Ryanair, sem aeroporto Beauvais.</li>
+        <li>Hallstatt (bate-volta de Viena): último trem de volta às 17h03, sem alternativa.</li>
+        <li>Aluguel de carro em Bratislava precisa ser 4x4/AWD (terreno de montanha nevado).</li>
+        <li>Barcelona → Madrid em 8/jan: sem margem para pernoite — trem ~6h, voo de volta 12h30. Confirmar tempo estação–aeroporto em Madrid ao comprar o AVE.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    Dashboard gerado a partir do contexto fixo da viagem · dados estáticos, atualize o arquivo-fonte para refletir mudanças.
+  </footer>
+</div>
+
+<script>
+(function(){
+  // ---------- Theme ----------
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  const themeLabel = document.getElementById('themeLabel');
+  function applyTheme(t){
+    root.setAttribute('data-theme', t);
+    localStorage.setItem('eurotrip-theme', t);
+    themeLabel.textContent = t === 'dark' ? 'Escuro' : 'Claro';
+  }
+  const saved = localStorage.getItem('eurotrip-theme');
+  applyTheme(saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  themeBtn.addEventListener('click', () => {
+    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  // ---------- Countdown ----------
+  const today = new Date();
+  const tripStart = new Date('2026-12-14T00:00:00');
+  const goalDate = new Date('2026-11-30T00:00:00');
+  function daysBetween(a,b){ return Math.max(0, Math.ceil((b-a)/(1000*60*60*24))); }
+  document.getElementById('daysToTrip').innerHTML = daysBetween(today, tripStart) + '<small> dias</small>';
+  document.getElementById('daysToGoal').textContent = daysBetween(today, goalDate);
+
+  // ---------- Itinerary data ----------
+  const STATUS = { ok: 'ok', pending: 'pending', tbd: 'tbd' };
+  const itinerary = [
+    { city:'Rio → Londres', items:[
+      {when:'14 dez, 18h00', what:'Saída GIG (voo BA, direto, 11h20)', status:STATUS.ok},
+      {when:'15 dez, 08h20', what:'Chegada Londres (LHR)', status:STATUS.ok},
+    ]},
+    { city:'Londres · 3 noites', items:[
+      {when:'15–18 dez', what:'Generator London', note:'Hospedagem', status:STATUS.ok},
+    ]},
+    { city:'Londres → Amsterdã', items:[
+      {when:'18 dez, 06h16', what:'Eurostar Londres → Amsterdã', note:'Chegada 11h20', status:STATUS.ok},
+    ]},
+    { city:'Amsterdã · 3 noites', items:[
+      {when:'18–21 dez', what:'Stayokay Vondelpark', note:'Hospedagem', status:STATUS.ok},
+    ]},
+    { city:'Amsterdã → Praga', items:[
+      {when:'21 dez, 06h55', what:'Voo KL1351', note:'Chegada 08h25', status:STATUS.ok},
+    ]},
+    { city:'Praga · 1 noite', items:[
+      {when:'21–22 dez', what:'Safestay Charles Bridge', note:'Hospedagem', status:STATUS.ok},
+    ]},
+    { city:'Praga → Bratislava', items:[
+      {when:'22 dez, ~23h–00h', what:'Trem noturno Praga → Bratislava', status:STATUS.pending},
+      {when:'23 dez, 06h00', what:'Chegada Bratislava (estação central)', status:null},
+    ]},
+    { city:'Bratislava · Lago Orava · 2 noites', items:[
+      {when:'23 dez, manhã', what:'Retirada de carro alugado', note:'Precisa ser 4x4/AWD', status:STATUS.pending},
+      {when:'23–25 dez', what:'Chata u Džonyho', note:'Chalé de Natal, Slanická Osada/Lago Orava', status:STATUS.ok},
+      {when:'25 dez, dia todo', what:'Ski resort', note:'Local não definido (ex: Jasná)', status:STATUS.tbd},
+      {when:'25 dez, noite', what:'Volta a Bratislava, devolução do carro, pernoite', note:'Hostel indefinido', status:STATUS.tbd},
+    ]},
+    { city:'Bratislava · turismo', items:[
+      {when:'26 dez, dia todo', what:'Turismo em Bratislava', status:null},
+    ]},
+    { city:'Bratislava → Viena', items:[
+      {when:'26 dez, fim do dia', what:'Transporte Bratislava → Viena', status:STATUS.pending},
+    ]},
+    { city:'Viena · até 29 dez', items:[
+      {when:'26–29 dez', what:'Hospedagem em Viena', note:'Hostel indefinido', status:STATUS.tbd},
+      {when:'entre 26–29 dez', what:'Bate-volta Hallstatt', note:'Último trem de volta 17h03, sem alternativa · dia não definido', status:STATUS.pending},
+    ]},
+    { city:'Viena → Budapeste', items:[
+      {when:'29 dez', what:'Viena → Budapeste', note:'Horário não definido', status:STATUS.pending},
+    ]},
+    { city:'Budapeste · Réveillon', items:[
+      {when:'29 dez – 1/2 jan', what:'Sweet 16 Apartment', note:'Party District', status:STATUS.ok},
+    ]},
+    { city:'Budapeste → Paris', items:[
+      {when:'1 ou 2 jan', what:'Budapeste → Paris', note:'Data exata + voo pendente · sem Ryanair, sem Beauvais', status:STATUS.pending},
+    ]},
+    { city:'Paris · 2–6 jan', items:[
+      {when:'2–6 jan', what:'Hospedagem em Paris', note:'Hostel indefinido', status:STATUS.tbd},
+    ]},
+    { city:'Paris → Barcelona', items:[
+      {when:'6 jan, 08h20', what:'Voo IB5427', note:'Chegada 10h00', status:STATUS.ok},
+    ]},
+    { city:'Barcelona · 6–8 jan', items:[
+      {when:'6–8 jan', what:'Hospedagem em Barcelona', note:'Hostel indefinido', status:STATUS.tbd},
+    ]},
+    { city:'Barcelona → Madrid → Rio', items:[
+      {when:'8 jan, ~06h00', what:'Barcelona → Madrid (AVE)', status:STATUS.pending},
+      {when:'8 jan, 12h30', what:'Madrid → Rio (IB0269, direto)', note:'Chegada 18h50 GIG', status:STATUS.ok},
+    ]},
+  ];
+
+  const badgeHtml = (status) => {
+    if (status === STATUS.ok) return '<span class="badge ok"><span class="dot"></span>Pago</span>';
+    if (status === STATUS.pending) return '<span class="badge pending"><span class="dot"></span>Pendente</span>';
+    if (status === STATUS.tbd) return '<span class="badge tbd"><span class="dot"></span>Indefinido</span>';
+    return '';
+  };
+
+  const timelineEl = document.getElementById('timeline');
+  function renderTimeline(filter){
+    timelineEl.innerHTML = itinerary.map(group => {
+      const items = group.items.filter(it => filter === 'all' || it.status === filter);
+      if (!items.length) return '';
+      const rows = items.map(it => `
+        <div class="item">
+          <div class="when">${it.when}</div>
+          <div class="what">${it.what}${it.note ? `<span class="note">${it.note}</span>` : ''}</div>
+          <div>${badgeHtml(it.status)}</div>
+        </div>
+      `).join('');
+      return `<div class="city-group"><div class="city-title"><span class="pin"></span>${group.city}</div>${rows}</div>`;
+    }).join('') || '<p style="color:var(--fg-muted);font-size:14px;">Nenhum item nesse status.</p>';
+  }
+  renderTimeline('all');
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTimeline(btn.dataset.filter);
+    });
+  });
+
+  // ---------- Expenses ----------
+  const expenses = [
+    { item:'Voo Rio–Londres', date:'19/03/2026', value:1574.38, cat:'flight' },
+    { item:'ETA UK', date:'20/03/2026', value:126.47, cat:'visa' },
+    { item:'Voo Madrid–Rio', date:'26/03/2026', value:2330.68, cat:'flight' },
+    { item:'Hostel Londres', date:'22/04/2026', value:501.65, cat:'accomodation' },
+    { item:'Eurostar Londres–Amsterdã', date:'22/04/2026', value:449.21, cat:'train' },
+    { item:'Chalé de Natal', date:'25/04/2026', value:490.00, cat:'accomodation' },
+    { item:'Voo Amsterdã–Praga', date:'18/05/2026', value:276.00, cat:'flight' },
+    { item:'Hostel Amsterdã', date:'18/05/2026', value:477.00, cat:'accomodation' },
+    { item:'Hostel Praga', date:'13/06/2026', value:158.00, cat:'accomodation' },
+    { item:'Voo Paris–Barcelona', date:'21/06/2026', value:303.00, cat:'flight' },
+    { item:'Hostel Budapeste', date:'23/06/2026', value:682.00, cat:'accomodation' },
+    { item:'Harry Potter Studios', date:'06/07/2026', value:406.56, cat:'tour' },
+  ];
+  const catMeta = {
+    flight: { label:'Voo', color:'#0E7C86' },
+    accomodation: { label:'Hospedagem', color:'#C2571B' },
+    train: { label:'Trem', color:'#7C5CBF' },
+    visa: { label:'Visto', color:'#57534E' },
+    tour: { label:'Passeio', color:'#B4508A' },
+  };
+  const fmt = (v) => 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+  const totals = {};
+  expenses.forEach(e => { totals[e.cat] = (totals[e.cat]||0) + e.value; });
+  const grandTotal = Object.values(totals).reduce((a,b)=>a+b,0);
+  const barChartEl = document.getElementById('barChart');
+  barChartEl.innerHTML = Object.entries(totals)
+    .sort((a,b) => b[1]-a[1])
+    .map(([cat, total]) => {
+      const meta = catMeta[cat];
+      const pct = (total / grandTotal * 100).toFixed(0);
+      return `
+        <div class="bar-row">
+          <div class="bar-label"><span>${meta.label}</span><span>${fmt(total)} · ${pct}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${meta.color}"></div></div>
+        </div>
+      `;
+    }).join('');
+
+  const tbody = document.getElementById('expenseTableBody');
+  tbody.innerHTML = expenses.map(e => `
+    <tr>
+      <td>${e.item}</td>
+      <td><span class="cat-pill" style="color:${catMeta[e.cat].color}">${catMeta[e.cat].label}</span></td>
+      <td>${e.date}</td>
+      <td class="num">${fmt(e.value)}</td>
+    </tr>
+  `).join('');
+
+  // ---------- Todo ----------
+  const todoData = [
+    { group:'Reservas & logística', items:[
+      'Trem noturno Praga → Bratislava (comprar)',
+      'Aluguel de carro Bratislava, 23–25 dez (4x4/AWD)',
+      'Local do ski resort, 25 dez (ex: Jasná)',
+      'Hostel Bratislava (noite 25–26 dez)',
+      'Transporte Bratislava → Viena (26 dez)',
+      'Hostel Viena',
+      'Dia do bate-volta Hallstatt',
+      'Horário Viena → Budapeste (29 dez)',
+      'Data exata Budapeste → Paris (1 ou 2 jan) + voo',
+      'Hostel Paris',
+      'Hostel Barcelona',
+      'AVE Barcelona → Madrid (8 jan)',
+    ]},
+    { group:'Documentos', items:[
+      'ETIAS (todos os 10 viajantes)',
+    ]},
+    { group:'Atividades opcionais', items:[
+      'Van Gogh Museum (Amsterdã)',
+      'Disney Paris',
+      'Torre Eiffel',
+      'Palácio de Versalhes',
+      'Arco do Triunfo',
+      'Passeio de barco no Sena',
+      'Passeio de barco no Danúbio',
+      'Passe de ski resort (Eslováquia)',
+      'Casa de Anne Frank',
+    ]},
+  ];
+
+  const todoGroupsEl = document.getElementById('todoGroups');
+  const STORAGE_KEY = 'eurotrip-todo-state';
+  let savedState = {};
+  try { savedState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e){ savedState = {}; }
+
+  todoGroupsEl.innerHTML = todoData.map((g, gi) => `
+    <div class="todo-card">
+      <h3>${g.group}</h3>
+      <div class="count" data-count-for="${gi}"></div>
+      <ul class="todo-list">
+        ${g.items.map((label, ii) => {
+          const id = `todo-${gi}-${ii}`;
+          const checked = savedState[id] ? 'checked' : '';
+          return `
+            <li class="todo-item">
+              <input type="checkbox" id="${id}" data-id="${id}" ${checked}>
+              <label for="${id}" class="${savedState[id] ? 'done' : ''}">${label}</label>
+            </li>
+          `;
+        }).join('')}
+      </ul>
+      <div class="progress-bar"><div class="progress-fill" data-progress-for="${gi}" style="width:0%"></div></div>
+    </div>
+  `).join('');
+
+  function updateCounts(){
+    let totalOpen = 0, totalItems = 0;
+    todoData.forEach((g, gi) => {
+      const checkboxes = document.querySelectorAll(`#todoGroups .todo-card:nth-child(${gi+1}) input[type=checkbox]`);
+      const done = Array.from(checkboxes).filter(c => c.checked).length;
+      const total = checkboxes.length;
+      totalOpen += (total - done);
+      totalItems += total;
+      const countEl = document.querySelector(`[data-count-for="${gi}"]`);
+      if (countEl) countEl.textContent = `${done}/${total} concluído`;
+      const progEl = document.querySelector(`[data-progress-for="${gi}"]`);
+      if (progEl) progEl.style.width = total ? (done/total*100) + '%' : '0%';
+    });
+    document.getElementById('openCount').innerHTML = totalOpen + '<small>/ ' + totalItems + '</small>';
+  }
+
+  todoGroupsEl.addEventListener('change', (e) => {
+    if (e.target.matches('input[type=checkbox]')){
+      const id = e.target.dataset.id;
+      savedState[id] = e.target.checked;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
+      e.target.nextElementSibling.classList.toggle('done', e.target.checked);
+      updateCounts();
+    }
+  });
+  updateCounts();
+
+  // ---------- Nav active state on scroll ----------
+  const navLinks = Array.from(document.querySelectorAll('.nav a'));
+  const sections = navLinks.map(l => document.querySelector(l.getAttribute('href')));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        const id = '#' + entry.target.id;
+        navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === id));
+      }
+    });
+  }, { rootMargin: '-40% 0px -50% 0px' });
+  sections.forEach(s => s && io.observe(s));
+})();
+</script>
+</body>
+</html>
